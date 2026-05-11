@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WhatsApp Backend Test Client</title>
+    <style>
+        :root {
+            --bg: #f3efe6;
+            --panel: #fffdf7;
+            --ink: #1c1c1c;
+            --muted: #6c6a63;
+            --line: #d9d2c2;
+            --accent: #0f766e;
+            --accent-2: #d97706;
+            --danger: #b91c1c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, #efe2c1 0, transparent 30%),
+                radial-gradient(circle at top right, #dbe9e2 0, transparent 35%),
+                linear-gradient(180deg, #f8f5ee 0%, var(--bg) 100%);
+        }
+
+        .page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        h1,
+        h2 {
+            margin: 0 0 12px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .hero {
+            margin-bottom: 24px;
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: rgba(255, 253, 247, 0.88);
+            backdrop-filter: blur(8px);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--panel);
+            box-shadow: 0 10px 30px rgba(60, 50, 30, 0.06);
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stack {
+            display: grid;
+            gap: 10px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 4px;
+            color: var(--muted);
+        }
+
+        input,
+        textarea,
+        button {
+            width: 100%;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            padding: 10px 12px;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 92px;
+            resize: vertical;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            color: white;
+            background: var(--accent);
+        }
+
+        button.alt {
+            background: var(--accent-2);
+        }
+
+        button.danger {
+            background: var(--danger);
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+            background: #ece7da;
+            color: var(--ink);
+        }
+
+        pre {
+            margin: 0;
+            padding: 14px;
+            border-radius: 14px;
+            background: #1f2937;
+            color: #f9fafb;
+            overflow: auto;
+            min-height: 220px;
+            font-size: 12px;
+        }
+
+        .log {
+            min-height: 320px;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        @media (max-width: 640px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <section class="hero">
+            <h1>WhatsApp Backend Test Client</h1>
+            <p>Use this page to visualize auth, protected REST APIs, and Socket.IO events without building a frontend.</p>
+            <div id="serverStatus" class="status">Checking server root...</div>
+        </section>
+
+        <section class="grid">
+            <div class="card stack">
+                <h2>Auth</h2>
+                <div class="row">
+                    <div>
+                        <label for="name">Name</label>
+                        <input id="name" placeholder="Test User" />
+                    </div>
+                    <div>
+                        <label for="phone">Phone</label>
+                        <input id="phone" placeholder="9876543210" />
+                    </div>
+                </div>
+                <div>
+                    <label for="email">Email</label>
+                    <input id="email" placeholder="test@example.com" />
+                </div>
+                <div>
+                    <label for="password">Password</label>
+                    <input id="password" type="password" placeholder="123456" />
+                </div>
+                <div class="row">
+                    <button id="registerBtn">Register</button>
+                    <button id="loginBtn" class="alt">Login</button>
+                </div>
+                <div class="row">
+                    <button id="meBtn">Get Me</button>
+                    <button id="logoutBtn" class="danger">Logout</button>
+                </div>
+                <div class="muted">Token is stored in the browser for this page only.</div>
+            </div>
+
+            <div class="card stack">
+                <h2>REST Tester</h2>
+                <div>
+                    <label for="route">Route</label>
+                    <input id="route" value="/" />
+                </div>
+                <div>
+                    <label for="method">Method</label>
+                    <input id="method" value="GET" />
+                </div>
+                <div>
+                    <label for="payload">JSON Body</label>
+                    <textarea id="payload">{}</textarea>
+                </div>
+                <button id="sendApiBtn">Send Request</button>
+            </div>
+
+            <div class="card stack">
+                <h2>Socket.IO</h2>
+                <div class="row">
+                    <div>
+                        <label for="socketUserId">User ID</label>
+                        <input id="socketUserId" placeholder="Mongo user id" />
+                    </div>
+                    <div>
+                        <label for="recipientId">Recipient ID</label>
+                        <input id="recipientId" placeholder="Mongo user id" />
+                    </div>
+                </div>
+                <div>
+                    <label for="messageText">Message</label>
+                    <input id="messageText" placeholder="hello from test client" />
+                </div>
+                <div>
+                    <label for="replyToMessageId">Reply To Message ID</label>
+                    <input id="replyToMessageId" placeholder="Optional message id to reply to" />
+                </div>
+                <div>
+                    <label for="senderName">Sender Name</label>
+                    <input id="senderName" placeholder="Test User" />
+                </div>
+                <div class="row">
+                    <button id="connectSocketBtn">Connect Socket</button>
+                    <button id="disconnectSocketBtn" class="danger">Disconnect Socket</button>
+                </div>
+                <div class="row">
+                    <button id="announceBtn">user_connected</button>
+                    <button id="sendMessageBtn" class="alt">send_message</button>
+                </div>
+                <div class="row">
+                    <button id="typingBtn">typing</button>
+                    <button id="stopTypingBtn" class="danger">stop_typing</button>
+                </div>
+                <div class="row">
+                    <button id="markReadBtn">message_read</button>
+                    <button id="notificationsBtn" class="alt">Get Notifications</button>
+                </div>
+                <div class="row">
+                    <button id="markNotificationReadBtn">Read Notification</button>
+                    <button id="markAllNotificationsReadBtn" class="danger">Read All Notifications</button>
+                </div>
+                <div id="socketStatus" class="status">Socket not connected</div>
+            </div>
+
+            <div class="card">
+                <h2>Response</h2>
+                <pre id="responseOutput"></pre>
+            </div>
+
+            <div class="card">
+                <h2>Socket Event Log</h2>
+                <pre id="socketLog" class="log"></pre>
+            </div>
+        </section>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const state = {
+            token: localStorage.getItem('testClientToken') || '',
+            socket: null,
+            lastMessageId: '',
+            lastNotificationId: '',
+        };
+
+        const serverStatus = document.getElementById('serverStatus');
+        const socketStatus = document.getElementById('socketStatus');
+        const responseOutput = document.getElementById('responseOutput');
+        const socketLog = document.getElementById('socketLog');
+
+        const fields = {
+            name: document.getElementById('name'),
+            phone: document.getElementById('phone'),
+            email: document.getElementById('email'),
+            password: document.getElementById('password'),
+            route: document.getElementById('route'),
+            method: document.getElementById('method'),
+            payload: document.getElementById('payload'),
+            socketUserId: document.getElementById('socketUserId'),
+            recipientId: document.getElementById('recipientId'),
+            messageText: document.getElementById('messageText'),
+            replyToMessageId: document.getElementById('replyToMessageId'),
+            senderName: document.getElementById('senderName'),
+        };
+
+        function writeResponse(data) {
+            responseOutput.textContent = JSON.stringify(data, null, 2);
+        }
+
+        function logEvent(label, payload) {
+            const line = [
+                new Date().toLocaleTimeString(),
+                label,
+                payload ? JSON.stringify(payload) : '',
+            ].join(' | ');
+
+            socketLog.textContent = line + '\n' + socketLog.textContent;
+        }
+
+        async function apiRequest(route, options = {}) {
+            const headers = {
+                'Content-Type': 'application/json',
+                ...(options.headers || {}),
+            };
+
+            if (state.token) {
+                headers.Authorization = `Bearer ${state.token}`;
+            }
+
+            const response = await fetch(route, {
+                method: options.method || 'GET',
+                headers,
+                body: options.body,
+            });
+
+            let data;
+            try {
+                data = await response.json();
+            } catch (error) {
+                data = { status: response.status, text: await response.text() };
+            }
+
+            writeResponse({
+                status: response.status,
+                ok: response.ok,
+                data,
+            });
+
+            return data;
+        }
+
+        async function checkHealth() {
+            try {
+                const response = await fetch('/');
+                const data = await response.text();
+                serverStatus.textContent = `Server OK: ${data}`;
+            } catch (error) {
+                serverStatus.textContent = `Server error: ${error.message}`;
+            }
+        }
+
+        function saveToken(token) {
+            state.token = token || '';
+            if (state.token) {
+                localStorage.setItem('testClientToken', state.token);
+            } else {
+                localStorage.removeItem('testClientToken');
+            }
+        }
+
+        function bindSocketEvents(socket) {
+            [
+                'connect',
+                'disconnect',
+                'message_sent',
+                'receive_message',
+                'notification_received',
+                'user_online',
+                'user_offline',
+                'user_typing',
+                'user_stop_typing',
+                'message_read',
+                'incoming_call',
+                'call_accepted',
+                'call_rejected',
+                'call_ended',
+                'receive_signal',
+                'receive_return_signal',
+                'error',
+            ].forEach((eventName) => {
+                socket.on(eventName, (payload) => {
+                    if (eventName === 'connect') {
+                        socketStatus.textContent = `Socket connected: ${socket.id}`;
+                    } else if (eventName === 'disconnect') {
+                        socketStatus.textContent = 'Socket disconnected';
+                    }
+
+                    if (
+                        payload &&
+                        payload._id &&
+                        (eventName === 'message_sent' ||
+                            eventName === 'receive_message')
+                    ) {
+                        state.lastMessageId = payload._id;
+                        if (fields.replyToMessageId) {
+                            fields.replyToMessageId.value = payload._id;
+                        }
+                    }
+
+                    if (
+                        eventName === 'notification_received' &&
+                        payload &&
+                        payload._id
+                    ) {
+                        state.lastNotificationId = payload._id;
+                    }
+
+                    logEvent(eventName, payload);
+                });
+            });
+        }
+
+        document.getElementById('registerBtn').addEventListener('click', async () => {
+            const data = await apiRequest('/api/auth/register', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: fields.name.value,
+                    email: fields.email.value,
+                    password: fields.password.value,
+                    phone: fields.phone.value,
+                }),
+            });
+
+            if (data.token) {
+                saveToken(data.token);
+                if (data.user && data.user.id) {
+                    fields.socketUserId.value = data.user.id;
+                }
+            }
+        });
+
+        document.getElementById('loginBtn').addEventListener('click', async () => {
+            const data = await apiRequest('/api/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({
+                    email: fields.email.value,
+                    password: fields.password.value,
+                }),
+            });
+
+            if (data.token) {
+                saveToken(data.token);
+                if (data.user && data.user.id) {
+                    fields.socketUserId.value = data.user.id;
+                    fields.senderName.value = data.user.name || '';
+                }
+            }
+        });
+
+        document.getElementById('meBtn').addEventListener('click', async () => {
+            await apiRequest('/api/auth/me');
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await apiRequest('/api/auth/logout', { method: 'POST' });
+            saveToken('');
+        });
+
+        document.getElementById('sendApiBtn').addEventListener('click', async () => {
+            const method = fields.method.value.toUpperCase();
+            const options = { method };
+
+            if (method !== 'GET' && method !== 'HEAD') {
+                options.body = fields.payload.value;
+            }
+
+            await apiRequest(fields.route.value, options);
+        });
+
+        document.getElementById('connectSocketBtn').addEventListener('click', () => {
+            if (state.socket && state.socket.connected) {
+                logEvent('socket', { message: 'Already connected' });
+                return;
+            }
+
+            state.socket = io({
+                transports: ['websocket', 'polling'],
+            });
+
+            bindSocketEvents(state.socket);
+        });
+
+        document.getElementById('disconnectSocketBtn').addEventListener('click', () => {
+            if (state.socket) {
+                state.socket.disconnect();
+            }
+        });
+
+        document.getElementById('announceBtn').addEventListener('click', () => {
+            if (!state.socket) {
+                logEvent('socket', { message: 'Connect socket first' });
+                return;
+            }
+
+            state.socket.emit('user_connected', fields.socketUserId.value);
+            logEvent('emit:user_connected', { userId: fields.socketUserId.value });
+        });
+
+        document.getElementById('sendMessageBtn').addEventListener('click', () => {
+            if (!state.socket) {
+                logEvent('socket', { message: 'Connect socket first' });
+                return;
+            }
+
+            const payload = {
+                senderId: fields.socketUserId.value,
+                recipientId: fields.recipientId.value,
+                content: fields.messageText.value,
+                mediaType: 'text',
+            };
+
+            if (
+                fields.replyToMessageId &&
+                fields.replyToMessageId.value.trim()
+            ) {
+                payload.replyTo = fields.replyToMessageId.value.trim();
+            }
+
+            state.socket.emit('send_message', payload);
+            logEvent('emit:send_message', payload);
+        });
+
+        document.getElementById('typingBtn').addEventListener('click', () => {
+            if (!state.socket) {
+                logEvent('socket', { message: 'Connect socket first' });
+                return;
+            }
+
+            const payload = {
+                recipientId: fields.recipientId.value,
+                senderName: fields.senderName.value,
+            };
+
+            state.socket.emit('typing', payload);
+            logEvent('emit:typing', payload);
+        });
+
+        document.getElementById('stopTypingBtn').addEventListener('click', () => {
+            if (!state.socket) {
+                logEvent('socket', { message: 'Connect socket first' });
+                return;
+            }
+
+            const payload = {
+                recipientId: fields.recipientId.value,
+            };
+
+            state.socket.emit('stop_typing', payload);
+            logEvent('emit:stop_typing', payload);
+        });
+
+        document.getElementById('markReadBtn').addEventListener('click', () => {
+            if (!state.socket) {
+                logEvent('socket', { message: 'Connect socket first' });
+                return;
+            }
+
+            const payload = {
+                messageId:
+                    state.lastMessageId ||
+                    (fields.replyToMessageId
+                        ? fields.replyToMessageId.value
+                        : ''),
+                recipientId: fields.recipientId.value,
+                userId: fields.socketUserId.value,
+            };
+
+            state.socket.emit('message_read', payload);
+            logEvent('emit:message_read', payload);
+        });
+
+        document
+            .getElementById('notificationsBtn')
+            .addEventListener('click', async () => {
+                const data = await apiRequest('/api/notifications');
+
+                if (
+                    data &&
+                    Array.isArray(data.data) &&
+                    data.data[0] &&
+                    data.data[0]._id
+                ) {
+                    state.lastNotificationId = data.data[0]._id;
+                }
+            });
+
+        document
+            .getElementById('markNotificationReadBtn')
+            .addEventListener('click', async () => {
+                if (!state.lastNotificationId) {
+                    writeResponse({
+                        status: 400,
+                        ok: false,
+                        data: {
+                            message:
+                                'No notification available to mark as read',
+                        },
+                    });
+                    return;
+                }
+
+                await apiRequest(
+                    `/api/notifications/${state.lastNotificationId}/read`,
+                    {
+                        method: 'PUT',
+                    }
+                );
+            });
+
+        document
+            .getElementById('markAllNotificationsReadBtn')
+            .addEventListener('click', async () => {
+                await apiRequest('/api/notifications/read-all', {
+                    method: 'PUT',
+                });
+            });
+
+        checkHealth();
+        if (state.token) {
+            logEvent('auth', { message: 'Saved token found in localStorage' });
+        }
+    </script>
+</body>
+</html>
