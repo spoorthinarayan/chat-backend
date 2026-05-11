@@ -5,9 +5,11 @@ const http = require('http');
 const path = require('path');
 const socketIo = require('socket.io');
 const cors = require('cors');
+const swaggerUi = require('swagger-ui-express');
 
 const connectDB = require('./config/database');
 const socketHandler = require('./socket/socketHandler');
+const swaggerSpec = require('./utils/swagger');
 
 // Import routes
 const authRoutes = require('./routes/auth');
@@ -39,22 +41,16 @@ app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 app.use(express.static(path.join(__dirname, 'public')));
-
-app.use((req, res, next) => {
-    if (req.path !== '/') {
-        next();
-        return;
-    }
-
-    res.sendFile(
-        path.join(__dirname, 'public', 'test-client.html')
-    );
-});
-
+app.use(
+    '/api-docs',
+    swaggerUi.serveFiles(swaggerSpec),
+    swaggerUi.setup(swaggerSpec, {
+        explorer: true,
+    })
+);
 app.get('/', (req, res) => {
-    res.send('🚀 WhatsApp Chat Backend Running');
+    res.send('Backend Running');
 });
-
 
 app.get('/test-client', (req, res) => {
     res.sendFile(
@@ -68,16 +64,8 @@ app.get('/react-chat', (req, res) => {
     );
 });
 
-app.get('/api-docs', (req, res) => {
-    res.sendFile(
-        path.join(__dirname, 'public', 'swagger.html')
-    );
-});
-
 app.get('/openapi.json', (req, res) => {
-    res.sendFile(
-        path.join(__dirname, 'public', 'openapi.json')
-    );
+    res.json(swaggerSpec);
 });
 
 // API Routes
